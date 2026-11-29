@@ -62,7 +62,11 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 .portfolio-wx-copy{display:block;min-width:0}
 .portfolio-wx-primary,.portfolio-wx-detail{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .portfolio-wx-city{font-size:.86rem}.portfolio-wx-temp{font-size:1.12rem;font-weight:750;white-space:nowrap}.portfolio-wx-temp:not(:empty),.portfolio-wx-feels:not([hidden]){margin-inline-start:7px}
-.portfolio-wx-detail{font-size:.72rem;color:var(--muted);line-height:1.25}.portfolio-wx-primary{line-height:1.2}
+.portfolio-wx-detail{font-size:.72rem;color:var(--muted);line-height:1.25}.portfolio-wx-primary{display:flex;align-items:baseline;line-height:1.2}
+.portfolio-wx-city{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.portfolio-wx-temp,.portfolio-wx-zone{flex:none}
+.portfolio-wx-zone{margin-inline-start:6px;font-size:.69rem;font-weight:650;color:var(--muted);white-space:nowrap}
+.portfolio-wx-zone[hidden]{display:none}
 .portfolio-wx-panel{position:absolute;z-index:1;inset-inline-end:0;inset-block-start:calc(100% + 6px);display:grid;gap:6px;width:max-content;max-width:min(238px,calc(100vw - 36px));padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--white);box-shadow:0 4px 14px #101f3520}
 .portfolio-wx-source{font-size:.75rem;color:var(--muted);padding:3px 4px}
 .portfolio-wx-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;color:#fffdf8;border:1px solid #ffffff50;border-radius:8px;background:#ffffff0b;cursor:pointer}
@@ -91,7 +95,7 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
  <summary class="portfolio-wx-badge">
   <img class="portfolio-wx-icon" id="pwx-icon" width="34" height="34" alt="" hidden>
   <span class="portfolio-wx-copy" role="status" aria-atomic="true">
-   <span class="portfolio-wx-primary"><strong class="portfolio-wx-city" id="pwx-city">Montréal</strong><strong class="portfolio-wx-temp" id="pwx-temp"></strong></span>
+   <span class="portfolio-wx-primary"><strong class="portfolio-wx-city" id="pwx-city">Montréal</strong><strong class="portfolio-wx-temp" id="pwx-temp"></strong><span class="portfolio-wx-zone" id="pwx-zone" hidden></span></span>
    <span class="portfolio-wx-detail"><span id="pwx-condition">See official weather</span><span class="portfolio-wx-feels" id="pwx-feels" hidden></span></span>
   </span>
  </summary>
@@ -220,6 +224,20 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
   const icons={"cloud":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABAUlEQVR42u3awQ3CMAwF0MarsBZLMAlLsBazwJULB0Qgsf3eFQk1/9cpQT0OAAAAAAAAAAAAAAAAyGxkudDT+fp499n9dhkK+HPoVcoYVYLPWkRUDH/m97QqYHZoGUqIquFnKSEqh5+hhKge/u4lxEHfAv59V+44BSag60Fs5d34ekhb/RfH6Dz+O5ysh9DXljAEv7aIEP7aNYbwi/wM7Rb+rPWG8Neu20Es+xZk3zcBqbehcPebAAWgAAWgAAWgAAV8IvNbybN8m4EJyL4FdZ6CGWs3ARUewh2nYNaaY7cL6hT+9C2oQwmz1/izwLwTtLiAKkU46wAAAAAAAAAAkNATclxo4skWpNwAAAAASUVORK5CYII=","rain":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABTUlEQVR42u3bzU0DMRAG0LVboS2aoBKaoC1qgWsuHKKYnb/3rpGseD7PZB0l1wUAAAAAAAAAAHSzqrzRt/fPn79e+/76WAK4uehdwlhdCl81iN2x+CfXGRXA6aJVCGF3LX6VEHbn4lcIYXcvfvYQ9sXcAO4+lRm7QAdMvYhFnsbHS1r0VxxrcvtnuFkvRY8NYSl8bBBb8WP3uBW/yWPotOKf2u9W/Nh9u4hVH0Hmvg4oPYa2068DBIAABIAABIAABPCMyr9KPuXVGuiA6iNochec2LsO6PAhPLELTu15Z3tDk4p/fARNCOH0Hv+tYH4TFBxAlyDcdQBoJ9v/gaMeFsL/onRi49nWSfUY+sxpe/aRL9s65TqARAGcOm3Z1kkXgA9fI8gIMn6CAjB+jCAjyPgJCsD4MYJSuv2riMeT90q7Z1unHCMJAAAAAGCSX5chvZZ9nm0iAAAAAElFTkSuQmCC","sun":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAACFklEQVR42u2csXHDMAxFTZzbjJFB0mYLF5kqRbZIm0EyRgZIKjc+xyZlAfgg3yt9Z4vEI0HRInQ4AAAAAAAAAADAKrSKjX4/Pf1efvb28VOyL8YYRAACAAEIAAQgABCAAO8N0wybvhICzg2vLCGiDxYxaipKiOpDi5y6Vf6viWy7Wwq61uAKMyF64LguwtUkZMxa99vQKhKyUmbIPkBdQuZ6FbYRU5WQfbPQMju8paM90kZ/99E2lRJw7vBIRx+ZKb3XGW1TaQEZfwOo7kFaxeC/vjz/+73Pr+9SElqV4N8K+ogMNQlNPfhbAn9PhJIEmz34135HaQ/SFIO/V+DvzQaFmWCKI3/260oJ8Eo7VdKR1BrgHfzo68gLUFkMM9thq41+tVnAsZRVBag9lMlqj8QMyEoHCmno6D1SqlauRPWZNYBFGAGAgHUZXoRnWFSV+iwxA249RpzxuhIC1GZSVntYA1iEc9KBQvpJF6CShjLbIZWCokalyuiXEHA5+ryDo3ZExVZOAQopUOpW0PMBverhLKk1wCsdKZ+M42woAvol9MjgdHRncHuCEVkfsEyBxpZyIO8KmWVKlPYoiNu7RmyZIj3lVxdMX6aq/t6IzBJaWz342RKM4OdKMIKfK8EIfq6EkBc2eQQ/QnLE/sD9hU2Vj7FE9CH8hU1VJZTeBwACEAAIQAAgAAGAAAQAAAAAAAAAAEAKfxL1U6UHLx2DAAAAAElFTkSuQmCC"};
   const home=['Montréal','Canada',-73.5852,45.5019];
   const available={ 'Montréal':'qc-147', Toronto:'on-143', Vancouver:'bc-74', Ottawa:'on-118', Calgary:'ab-52' };
+  const zones={ 'Montréal':'America/Toronto', Toronto:'America/Toronto', Vancouver:'America/Vancouver', Ottawa:'America/Toronto', Calgary:'America/Edmonton' };
+  function showZone(city){
+    const el=$('zone');
+    const zone=city[1]==='Canada'&&Object.prototype.hasOwnProperty.call(zones,city[0])?zones[city[0]]:null;
+    el.hidden=true;el.textContent='';el.removeAttribute('title');
+    if(!zone)return;
+    try{
+      const now=new Date();
+      const format=style=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,timeZoneName:style}).formatToParts(now).find(p=>p.type==='timeZoneName')?.value;
+      const short=format('short');
+      if(!short)return;
+      el.textContent=short;el.title=format('long')??zone;el.hidden=false;
+    }catch{}
+  }
   const eccc='https://api.weather.gc.ca/collections/citypageweather-realtime/items/';
   const rad=Math.PI/180;
   let selected=0, activeFetch=null, locating=false;
@@ -244,7 +262,7 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
     return null;
   };
   function clear(city, label) {
-    $('city').textContent=city[0];$('temp').textContent='';
+    $('city').textContent=city[0];$('temp').textContent='';showZone(city);
     $('condition').textContent=label;$('feels').hidden=true;
     $('icon').hidden=true;$('icon').removeAttribute('src');
     $('source').textContent='Environment and Climate Change Canada';
