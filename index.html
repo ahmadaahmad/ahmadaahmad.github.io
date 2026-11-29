@@ -52,6 +52,7 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 .top-tools{display:flex;align-items:center;justify-content:flex-end;gap:16px;margin-inline-start:auto;min-width:0;--header-control-height:48px}
 .top-tools .nav{align-items:center;flex-wrap:nowrap}
 .top-tools .nav a{display:inline-flex;align-items:center;min-height:var(--header-control-height)}
+.portfolio-wx-tools{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
 .portfolio-wx{position:relative;flex:none;max-width:238px;color:var(--ink)}
 .portfolio-wx-badge{display:flex;align-items:center;gap:8px;max-width:100%;height:var(--header-control-height);padding:5px 9px;border:1px solid var(--line);border-left:3px solid #df782d;border-radius:8px;background:var(--white);box-shadow:0 2px 6px #101f350d;list-style:none;cursor:pointer}
 .portfolio-wx-badge::-webkit-details-marker{display:none}
@@ -64,9 +65,12 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 .portfolio-wx-detail{font-size:.72rem;color:var(--muted);line-height:1.25}.portfolio-wx-primary{line-height:1.2}
 .portfolio-wx-panel{position:absolute;z-index:1;inset-inline-end:0;inset-block-start:calc(100% + 6px);display:grid;gap:6px;width:max-content;max-width:min(238px,calc(100vw - 36px));padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--white);box-shadow:0 4px 14px #101f3520}
 .portfolio-wx-source{font-size:.75rem;color:var(--muted);padding:3px 4px}
-.portfolio-wx-btn{min-height:40px;padding:4px 8px;font:inherit;font-size:.78rem;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:var(--white);cursor:pointer}
-@media(max-width:570px){.top{flex-wrap:wrap;row-gap:6px}.top-tools{width:100%}}
-@media(max-width:400px){.top-tools{gap:9px}.top-tools .nav{gap:9px}.portfolio-wx{max-width:min(184px,calc(100vw - 138px))}.portfolio-wx-badge{gap:5px;padding-inline:6px}.portfolio-wx-icon{width:26px;height:26px}}
+.portfolio-wx-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;color:#fffdf8;border:1px solid #ffffff50;border-radius:8px;background:#ffffff0b;cursor:pointer}
+.portfolio-wx-btn:hover{background:#ffffff21}.portfolio-wx-btn:disabled{opacity:.65;cursor:progress}
+.portfolio-wx-btn svg{width:20px;height:20px}
+.portfolio-wx-location-status{margin:0;font-size:.75rem;color:var(--muted)}.portfolio-wx-location-status[hidden]{display:none}
+@media(max-width:620px){.top{flex-wrap:wrap;row-gap:6px}.top-tools{width:100%}}
+@media(max-width:400px){.top-tools{gap:8px;flex-wrap:wrap}.top-tools .nav{gap:9px}.portfolio-wx-tools{gap:5px}.portfolio-wx{max-width:min(177px,calc(100vw - 175px))}.portfolio-wx-badge{gap:5px;padding-inline:6px}.portfolio-wx-icon{width:26px;height:26px}}
 /* portfolio-weather-end */
 </style>
 </head>
@@ -79,7 +83,11 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 <div class="top-tools">
 <nav class="nav" aria-label="Portfolio"><a href="#work">Projects</a><a href="https://github.com/ahmadaahmad">GitHub</a></nav>
 <!-- portfolio-weather-start -->
-<details class="portfolio-wx" aria-label="Local weather">
+<div class="portfolio-wx-tools">
+<button class="portfolio-wx-btn" type="button" id="pwx-locate" hidden aria-label="Use my location" title="Use my location">
+ <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+</button>
+<details id="pwx-menu" class="portfolio-wx" aria-label="Local weather">
  <summary class="portfolio-wx-badge">
   <img class="portfolio-wx-icon" id="pwx-icon" width="34" height="34" alt="" hidden>
   <span class="portfolio-wx-copy" role="status" aria-atomic="true">
@@ -88,10 +96,11 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
   </span>
  </summary>
  <div class="portfolio-wx-panel">
-  <button class="portfolio-wx-btn" type="button" id="pwx-locate" hidden title="Your browser matches a city on this device. Exact coordinates are not sent or stored.">Use my location</button>
+  <p id="pwx-location-status" class="portfolio-wx-location-status" role="status" hidden></p>
   <a id="pwx-source" class="portfolio-wx-source" href="https://weather.gc.ca/en/location/index.html?coords=45.51,-73.55">Environment and Climate Change Canada</a>
  </div>
 </details>
+</div>
 <!-- portfolio-weather-end -->
 </div>
 </div>
@@ -275,16 +284,23 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
   }
   const geo=window.isSecureContext&&navigator.geolocation;
   $('locate').hidden=!geo;
-  function locate(){
+  function locate(requested=false){
     if(!geo||locating)return;
-    locating=true;$('locate').disabled=true;$('locate').textContent='Use my location';
+    const status=$('location-status');
+    status.hidden=true;status.textContent='';
+    locating=true;$('locate').disabled=true;
     const done=()=>{locating=false;$('locate').disabled=false;};
+    const fail=message=>{
+      if(!requested)return;
+      status.hidden=false;status.textContent=message;
+      $('menu').open=true;
+    };
     geo.getCurrentPosition(({coords})=>{
       done();const c=nearest(coords.latitude,coords.longitude);
-      if(c)render(c);else $('locate').textContent='No nearby city found';
-    },()=>{done();$('locate').textContent='Location unavailable';},{enableHighAccuracy:false,maximumAge:0,timeout:7000});
+      if(c)render(c);else fail('No nearby city found. The weather location hasn’t changed.');
+    },()=>{done();fail('Location unavailable. The weather location hasn’t changed.');},{enableHighAccuracy:false,maximumAge:0,timeout:7000});
   }
-  $('locate').addEventListener('click',locate);
+  $('locate').addEventListener('click',()=>locate(true));
   render(home);
   try{navigator.permissions?.query({name:'geolocation'}).then(p=>{if(p.state==='granted')locate();}).catch(()=>{});}catch{}
 })();
