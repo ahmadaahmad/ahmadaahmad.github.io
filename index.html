@@ -53,7 +53,7 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 .top-tools .nav{align-items:center;flex-wrap:nowrap}
 .top-tools .nav a{display:inline-flex;align-items:center;min-height:var(--header-control-height)}
 .portfolio-wx-tools{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
-.portfolio-wx{position:relative;flex:none;max-width:238px;color:var(--ink)}
+.portfolio-wx{position:relative;flex:none;max-width:260px;color:var(--ink)}
 .portfolio-wx-badge{display:flex;align-items:center;gap:8px;max-width:100%;height:var(--header-control-height);padding:5px 9px;border:1px solid var(--line);border-left:3px solid #df782d;border-radius:8px;background:var(--white);box-shadow:0 2px 6px #101f350d;list-style:none;cursor:pointer}
 .portfolio-wx-badge::-webkit-details-marker{display:none}
 .portfolio-wx-badge::after{content:"";width:5px;height:5px;flex:none;margin:0 2px 3px 1px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);opacity:.6}
@@ -65,7 +65,9 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 .portfolio-wx-detail{font-size:.72rem;color:var(--muted);line-height:1.25}.portfolio-wx-primary{display:flex;align-items:baseline;line-height:1.2}
 .portfolio-wx-city{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .portfolio-wx-temp,.portfolio-wx-zone{flex:none}
-.portfolio-wx-zone{margin-inline-start:6px;font-size:.69rem;font-weight:650;color:var(--muted);white-space:nowrap}
+.portfolio-wx-zone{font-size:.72rem;font-weight:680;color:var(--ink);white-space:nowrap}
+.portfolio-wx-detail{display:flex;align-items:baseline;gap:6px}
+.portfolio-wx-conditions{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .portfolio-wx-zone[hidden]{display:none}
 .portfolio-wx-panel{position:absolute;z-index:1;inset-inline-end:0;inset-block-start:calc(100% + 6px);display:grid;gap:6px;width:max-content;max-width:min(238px,calc(100vw - 36px));padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--white);box-shadow:0 4px 14px #101f3520}
 .portfolio-wx-source{font-size:.75rem;color:var(--muted);padding:3px 4px}
@@ -73,8 +75,8 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 .portfolio-wx-btn:hover{background:#ffffff21}.portfolio-wx-btn:disabled{opacity:.65;cursor:progress}
 .portfolio-wx-btn svg{width:20px;height:20px}
 .portfolio-wx-location-status{margin:0;font-size:.75rem;color:var(--muted)}.portfolio-wx-location-status[hidden]{display:none}
-@media(max-width:620px){.top{flex-wrap:wrap;row-gap:6px}.top-tools{width:100%}}
-@media(max-width:400px){.top-tools{gap:8px;flex-wrap:wrap}.top-tools .nav{gap:9px}.portfolio-wx-tools{gap:5px}.portfolio-wx{max-width:min(177px,calc(100vw - 175px))}.portfolio-wx-badge{gap:5px;padding-inline:6px}.portfolio-wx-icon{width:26px;height:26px}}
+@media(max-width:665px){.top{flex-wrap:wrap;row-gap:6px}.top-tools{width:100%}}
+@media(max-width:400px){.top-tools{gap:8px;flex-wrap:wrap}.top-tools .nav{gap:9px}.portfolio-wx-tools{gap:5px}.portfolio-wx{max-width:min(205px,calc(100vw - 95px))}.portfolio-wx-badge{gap:5px;padding-inline:6px}.portfolio-wx-icon{width:26px;height:26px}}
 /* portfolio-weather-end */
 </style>
 </head>
@@ -94,9 +96,9 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 <details id="pwx-menu" class="portfolio-wx" aria-label="Local weather">
  <summary class="portfolio-wx-badge">
   <img class="portfolio-wx-icon" id="pwx-icon" width="34" height="34" alt="" hidden>
-  <span class="portfolio-wx-copy" role="status" aria-atomic="true">
-   <span class="portfolio-wx-primary"><strong class="portfolio-wx-city" id="pwx-city">Montréal</strong><strong class="portfolio-wx-temp" id="pwx-temp"></strong><span class="portfolio-wx-zone" id="pwx-zone" hidden></span></span>
-   <span class="portfolio-wx-detail"><span id="pwx-condition">See official weather</span><span class="portfolio-wx-feels" id="pwx-feels" hidden></span></span>
+  <span class="portfolio-wx-copy">
+   <span class="portfolio-wx-primary"><strong class="portfolio-wx-city" id="pwx-city">Montréal</strong><strong class="portfolio-wx-temp" id="pwx-temp"></strong></span>
+   <span class="portfolio-wx-detail"><time class="portfolio-wx-zone" id="pwx-zone" hidden></time><span class="portfolio-wx-conditions" role="status" aria-atomic="true"><span id="pwx-condition">See official weather</span><span class="portfolio-wx-feels" id="pwx-feels" hidden></span></span></span>
   </span>
  </summary>
  <div class="portfolio-wx-panel">
@@ -225,17 +227,29 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
   const home=['Montréal','Canada',-73.5852,45.5019];
   const available={ 'Montréal':'qc-147', Toronto:'on-143', Vancouver:'bc-74', Ottawa:'on-118', Calgary:'ab-52' };
   const zones={ 'Montréal':'America/Toronto', Toronto:'America/Toronto', Vancouver:'America/Vancouver', Ottawa:'America/Toronto', Calgary:'America/Edmonton' };
+  let clockTimer;
   function showZone(city){
+    clearTimeout(clockTimer);
     const el=$('zone');
     const zone=city[1]==='Canada'&&Object.prototype.hasOwnProperty.call(zones,city[0])?zones[city[0]]:null;
-    el.hidden=true;el.textContent='';el.removeAttribute('title');
+    el.hidden=true;el.textContent='';el.removeAttribute('title');el.removeAttribute('datetime');
     if(!zone)return;
     try{
-      const now=new Date();
-      const format=style=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,timeZoneName:style}).formatToParts(now).find(p=>p.type==='timeZoneName')?.value;
-      const short=format('short');
-      if(!short)return;
-      el.textContent=short;el.title=format('long')??zone;el.hidden=false;
+      const pacific=city[0]==='Vancouver'&&Date.now()>=Date.UTC(2026,10,1,9);
+      const options={timeZone:pacific?'Etc/GMT+7':zone,hour:'2-digit',minute:'2-digit',hour12:true,timeZoneName:'short'};
+      const formatter=new Intl.DateTimeFormat('en-US',options);
+      const longZone=new Intl.DateTimeFormat('en-US',{timeZone:zone,timeZoneName:'long'});
+      function tick(){
+        const now=new Date();
+        const p=Object.fromEntries(formatter.formatToParts(now).map(x=>[x.type,x.value]));
+        if(!p.hour||!p.minute||!p.dayPeriod||!p.timeZoneName)return;
+        el.textContent=p.hour.padStart(2,'0')+':'+p.minute+' '+p.dayPeriod+' '+(pacific?'PT':p.timeZoneName);
+        el.dateTime=now.toISOString();
+        el.title=city[0]+' local time ('+(pacific?'Pacific time':(longZone.formatToParts(now).find(x=>x.type==='timeZoneName')?.value??zone))+')';
+        el.hidden=false;
+        clockTimer=setTimeout(tick,60000-(now.getTime()%60000)+25);
+      }
+      tick();
     }catch{}
   }
   const eccc='https://api.weather.gc.ca/collections/citypageweather-realtime/items/';
