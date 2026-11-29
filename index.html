@@ -55,6 +55,7 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
 .portfolio-wx-tools{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
 .portfolio-wx{position:relative;flex:none;max-width:260px;color:var(--ink)}
 .portfolio-wx-badge{display:flex;align-items:center;gap:8px;max-width:100%;height:var(--header-control-height);padding:5px 9px;border:1px solid var(--line);border-left:3px solid #df782d;border-radius:8px;background:var(--white);box-shadow:0 2px 6px #101f350d;list-style:none;cursor:pointer}
+.portfolio-wx-badge[data-weather="cloudy"]{background-color:#edf5fd;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%2252%22%20viewBox%3D%220%200%20160%2052%22%3E%3Cpath%20fill%3D%22%23c8dcf3%22%20fill-opacity%3D%22.72%22%20d%3D%22M58%2044a10%2010%200%200%201%208-10%2015%2015%200%200%201%2028-3%2013%2013%200%200%201%2022%209%209%209%200%200%201-2%2018H65a8%208%200%200%201-7-14Z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20fill-opacity%3D%22.86%22%20d%3D%22M105%2016a8%208%200%200%201%209-7%2012%2012%200%200%201%2022%201%2010%2010%200%200%201%2014%208%207%207%200%200%201-2%2013h-37a7%207%200%200%201-6-15Z%22%2F%3E%3C%2Fsvg%3E");background-repeat:no-repeat;background-position:right center;background-size:auto 100%}
 .portfolio-wx-badge::-webkit-details-marker{display:none}
 .portfolio-wx-badge::after{content:"";width:5px;height:5px;flex:none;margin:0 2px 3px 1px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);opacity:.6}
 .portfolio-wx[open] .portfolio-wx-badge::after{transform:rotate(225deg);margin-bottom:0}
@@ -94,7 +95,7 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
 </button>
 <details id="pwx-menu" class="portfolio-wx" aria-label="Local weather">
- <summary class="portfolio-wx-badge">
+ <summary class="portfolio-wx-badge" id="pwx-badge">
   <img class="portfolio-wx-icon" id="pwx-icon" width="34" height="34" alt="" hidden>
   <span class="portfolio-wx-copy">
    <span class="portfolio-wx-primary"><strong class="portfolio-wx-city" id="pwx-city">Montréal</strong><strong class="portfolio-wx-temp" id="pwx-temp"></strong></span>
@@ -277,7 +278,7 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
   };
   function clear(city, label) {
     $('city').textContent=city[0];$('temp').textContent='';showZone(city);
-    $('condition').textContent=label;$('feels').hidden=true;
+    $('condition').textContent=label;$('feels').hidden=true;$('badge').removeAttribute('data-weather');
     $('icon').hidden=true;$('icon').removeAttribute('src');
     $('source').textContent='Environment and Climate Change Canada';
     $('source').href='https://weather.gc.ca/en/';
@@ -303,6 +304,7 @@ footer{border-top:1px solid var(--line);padding:23px 0 31px}.footer-row{display:
       $('temp').textContent=temperature(n); $('condition').textContent=label;
       const icon=mapIcon(code,label);
       if(icon){$('icon').src=icon;$('icon').hidden=false;}
+      if(icon===icons.cloud)$('badge').setAttribute('data-weather','cloudy');
       const chill=val(c?.windChill)??val(c?.windChillTemperature);
       const humidex=val(c?.humidex);
       const wind=val(c?.wind?.speed);
